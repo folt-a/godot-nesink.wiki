@@ -25,7 +25,7 @@
 * Task.when_any() を [Async.any()](https://github.com/ydipeepo/godot-nesink/wiki/Async#anydrains-array-cancel-cancel--null---async-static) に変更
 
 * CancellationTokenSource と CancellationToken を Cancel に変更 (1 つにまとめた)
-* Task.from_signal() を Async.from_signal_name() に変更
+* Task.from_signal() を [Async.from_signal_name()](https://github.com/ydipeepo/godot-nesink/wiki/Async#from_signal_nameobject-object-signal_name-stringname-signal_argc--0---async-static) に変更
 
 <br />
 
