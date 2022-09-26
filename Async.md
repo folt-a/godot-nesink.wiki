@@ -83,9 +83,12 @@ Async クラスは Async を作成するためのいくつかの静的メソッ�
 
 <br />
 
-### `wait(cancel: Cancel = null) -> Async`
+### `wait(cancel: Cancel = null) -> Variant`
 
-この Async の結果を取得できるまで待機します。状態が既に Completed である場合は、即座に結果を返します。状態が既に Canceled であるか、もしくは待機中に Canceled になったときは null を返します。
+この Async の結果を取得します。
+
+- 状態が Pending である場合、Completed になるまで待機してから結果を返します。
+- 状態が既に Canceled であるか、もしくは待機中に Canceled になったときは null を返します。
 
 ```mermaid
 flowchart LR
