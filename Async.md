@@ -87,6 +87,14 @@ Async クラスは Async を作成するためのいくつかの静的メソッ�
 
 この Async の結果を取得できるまで待機します。状態が既に Completed である場合は、即座に結果を返します。状態が既に Canceled であるか、もしくは待機中に Canceled になったときは null を返します。
 
+```mermaid
+flowchart LR
+subgraph Async
+VALUE_A(1234)
+end
+VALUE_A --> VALUE_B(1234)
+```
+
 - `cancel` には Cancel を指定することができます。この Async の状態が Pending だった場合、Cancel によりキャンセルすることができます。
 - 結果は不変です。一度決まると変化することはありません。
 
@@ -100,6 +108,19 @@ print(await async.wait()) # 1.0
 #### `then(coroutine: Callable, cancel: Cancel = null) -> Async`
 
 この Async が Completed になった場合、続けて指定したコルーチン (もしくは関数) を呼び出す新たな Async を作成します。
+
+```mermaid
+flowchart LR
+subgraph Async
+VALUE_A(1234)
+end
+COROUTINE(("then()"))
+subgraph New
+VALUE_B("'abcd'")
+end
+Async --> COROUTINE
+COROUTINE --> New
+```
 
 - `coroutine` は、前の結果を第 1 引数として受け取るコルーチンもしくは関数である必要があります。
 - `coroutine` の戻り値はそのまま新たな Async の結果となり、何も return しなかった場合 null が設定されます。
@@ -133,6 +154,21 @@ print(await async.wait()) # 8.0
 #### `unwrap(depth := 1, cancel: Cancel = null) -> Async`
 
 この Async の結果が Async である場合、その結果が設定された新たな Async を作成します。
+
+```mermaid
+flowchart LR
+subgraph Async
+subgraph Result
+VALUE_A(1234)
+end
+end
+COROUTINE(("unwrap()"))
+subgraph New
+VALUE_B(1234)
+end
+Async --> COROUTINE
+COROUTINE --> New
+```
 
 - `depth` は何度アンラップする回数を表し、アンラップできない (Async ではない) 結果となるまで繰り返します。
 
