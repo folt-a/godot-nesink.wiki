@@ -315,7 +315,7 @@ VALUE_B --> ACTION
 VALUE_C --> ACTION
 
 subgraph Output
-subgraph Source
+subgraph Async
 VALUE_D(1234)
 end
 end
