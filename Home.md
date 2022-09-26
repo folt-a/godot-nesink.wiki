@@ -2,7 +2,7 @@
 
 このアドオンでは以下の 4 つのクラスを定義しています。
 
-- Async
+- [Async](https://github.com/ydipeepo/godot-nesink/wiki/Async)
 - AsyncIterator
 - AsyncGenerator
 - Cancel
