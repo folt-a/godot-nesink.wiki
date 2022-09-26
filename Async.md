@@ -1,13 +1,13 @@
-# Async クラス
-
 将来 1 つの結果が決まる非同期的な処理の結果とその状態を表します。
+
+<br />
 
 コルーチンやシグナルを元にこのクラスインスタンスを作成することができ、
 さらにすべての Async は状態と結果という 2 つの変数を持ちます。
 
 <br />
 
-### 状態
+## 状態
 
 シグナルやコルーチンから Async を作成すると、Async は内部で状態を設定します。Pending, Completed, Canceled という 3 種類の状態があります。
 
@@ -51,39 +51,39 @@ PENDING --> CANCELED[<b>Canceled</b><br />キャンセルされた]
 
 <br />
 
-### 結果
+## 結果
 
 シグナルから作成した場合はそのシグナル引数が、コルーチンから作成した場合は戻り値が結果となります。状態が Completed の場合のみ、結果を `wait()` を待機することによって取得することができます。null も含めて、任意の型を結果とすることができますが、Async インスタンス 1 つ毎に、一度しか設定できません。
 
 <br />
 
-## Async のプロパティ
+# Async のプロパティ
 
 Async クラスは状態を取得するプロパティを公開します。
 
 <br />
 
-#### `is_pending: bool`
+### `is_pending: bool`
 
 この Async の状態が Pending であるとき真を返します。
 
-#### `is_completed: bool`
+### `is_completed: bool`
 
 この Async の状態が Completed であるとき真を返します。
 
-#### `is_canceled: bool`
+### `is_canceled: bool`
 
 この Async の状態が Canceled であるとき真を返します。
 
 <br />
 
-## Async のメソッド
+# Async のメソッド
 
 Async クラスは Async を作成するためのいくつかの静的メソッドとインスタンスメソッドを公開します。`wait_*()` というメソッドは待機が必要で、それ以外のメソッドはすべて新たな Async を返します。
 
 <br />
 
-#### `wait(cancel: Cancel = null) -> Async`
+### `wait(cancel: Cancel = null) -> Async`
 
 この Async の結果を取得できるまで待機します。状態が既に Completed である場合は、即座に結果を返します。状態が既に Canceled であるか、もしくは待機中に Canceled になったときは null を返します。
 
@@ -105,7 +105,7 @@ print(await async.wait()) # 1.0
 
 <br />
 
-#### `then(coroutine: Callable, cancel: Cancel = null) -> Async`
+### `then(coroutine: Callable, cancel: Cancel = null) -> Async`
 
 この Async が Completed になった場合、続けて指定したコルーチン (もしくは関数) を呼び出す新たな Async を作成します。
 
@@ -132,7 +132,7 @@ print(await async.wait()) # 8.0
 
 <br />
 
-#### `then_callback(coroutine: Callable, cancel: Cancel = null) -> Async`
+### `then_callback(coroutine: Callable, cancel: Cancel = null) -> Async`
 
 この Async が Completed になった場合、続けて指定したコルーチン (もしくは関数) を呼び出す新たな Async を作成します。
 
@@ -151,7 +151,7 @@ print(await async.wait()) # 8.0
 
 <br />
 
-#### `unwrap(depth := 1, cancel: Cancel = null) -> Async`
+### `unwrap(depth := 1, cancel: Cancel = null) -> Async`
 
 この Async の結果が Async である場合、その結果が設定された新たな Async を作成します。
 
@@ -174,19 +174,19 @@ COROUTINE --> New
 
 <br />
 
-#### `completed(result = null) -> Async` (static)
+### `completed(result = null) -> Async` (static)
 
 状態が既に Completed となっている Async を作成します。
 
 <br />
 
-#### `canceled() -> Async` (static)
+### `canceled() -> Async` (static)
 
 状態が既に Canceled となっている Async を作成します。
 
 <br />
 
-#### `from(coroutine: Callable) -> Async` (static)
+### `from(coroutine: Callable) -> Async` (static)
 
 コルーチン (もしくは関数) から Async を作成します。Async インスタンスを返した段階でコルーチンは開始されています。
 
@@ -195,7 +195,7 @@ COROUTINE --> New
 
 <br />
 
-#### `from_callback(coroutine: Callback) -> Async` (static)
+### `from_callback(coroutine: Callback) -> Async` (static)
 
 コルーチン (もしくは関数) から Async を作成します。Async インスタンスを返した段階でコルーチンは開始されています。
 
@@ -215,7 +215,7 @@ set もしくは cancel は最初の呼び出しのみ有効です。2 回目以
 
 <br />
 
-#### `from_signal(signal: Signal, signal_argc := 0) -> Async` (static)
+### `from_signal(signal: Signal, signal_argc := 0) -> Async` (static)
 
 シグナルから Async を作成します。
 
@@ -223,7 +223,7 @@ set もしくは cancel は最初の呼び出しのみ有効です。2 回目以
 
 <br />
 
-#### `from_signal_name(object: Object, signal_name: StringName, signal_argc := 0) -> Async` (static)
+### `from_signal_name(object: Object, signal_name: StringName, signal_argc := 0) -> Async` (static)
 
 シグナルから Async を作成します。
 
@@ -232,7 +232,7 @@ set もしくは cancel は最初の呼び出しのみ有効です。2 回目以
 
 <br />
 
-#### `delay(timeout: float) -> Async` (static)
+### `delay(timeout: float) -> Async` (static)
 
 タイムアウトすると完了する Async を作成します。
 
@@ -247,7 +247,7 @@ print("1 秒経った")
 
 <br />
 
-#### `delay_msec(timeout: float) -> Async` (static)
+### `delay_msec(timeout: float) -> Async` (static)
 
 タイムアウトすると完了する Async を作成します。
 
@@ -256,7 +256,7 @@ print("1 秒経った")
 
 <br />
 
-#### `delay_usec(timeout: float) -> Async` (static)
+### `delay_usec(timeout: float) -> Async` (static)
 
 タイムアウトすると完了する Async を作成します。
 
@@ -265,7 +265,7 @@ print("1 秒経った")
 
 <br />
 
-#### `all(drains: Array, cancel: Cancel = null) -> Async` (static)
+### `all(drains: Array, cancel: Cancel = null) -> Async` (static)
 
 `drains` で指定したすべての Async (など) の状態が Completed になるまで待機する Async を作成します。
 
@@ -305,7 +305,7 @@ print(await async.wait()) # [1.0, true, "SUP!"]
 
 <br />
 
-#### `all_settled(drains: Array, cancel: Cancel = null) -> Async` (static)
+### `all_settled(drains: Array, cancel: Cancel = null) -> Async` (static)
 
 `drains` で指定したすべての Async (など) の状態が Completed もしくは Canceled になるまで待機する Async を作成します。
 
@@ -352,7 +352,7 @@ print(await async.wait()) # [<Async>(completed), <Async>(canceled), <Async>(comp
 
 <br />
 
-#### `any(drains: Array, cancel: Cancel = null) -> Async` (static)
+### `any(drains: Array, cancel: Cancel = null) -> Async` (static)
 
 `drains` で指定したどれか 1 つの Async (など) の状態が Completed になるまで待機する Async を作成します。
 
@@ -387,7 +387,7 @@ ACTION --> Output
 
 <br />
 
-#### `race(drains: Array, cancel: Cancel = null) -> Async` (static)
+### `race(drains: Array, cancel: Cancel = null) -> Async` (static)
 
 `drains` で指定したどれか 1 つの Async (など) の状態が Completed もしくは Canceled になるまで待機する Async を作成します。
 
