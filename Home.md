@@ -2,10 +2,14 @@
 
 このアドオンは以下の 4 つのクラスを公開します。
 
-- [Async](https://github.com/ydipeepo/godot-nesink/wiki/Async)
-- AsyncIterator
-- AsyncGenerator
-- Cancel
+- [<b>Async</b>](https://github.com/ydipeepo/godot-nesink/wiki/Async)<br />
+  非同期的な処理を抽象化するクラス。await を使いやすくする、このアドオンの中心となるクラスです。
+- <b>AsyncIterator</b><br />
+  複数の途中結果を生成可能な Async。
+- <b>AsyncGenerator</b><br />
+  複数の制御可能な途中結果を生成可能な Async。
+- <b>Cancel</b><br />
+  Async に中止を指示するためのクラス。
 
 その他の Nesinkrona で始まるクラスはアドオン外から使用することの無い、内部実装です。
 
