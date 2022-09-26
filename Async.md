@@ -1,0 +1,258 @@
+# Async クラス
+
+将来 1 つの結果が決まる非同期的な処理の結果とその状態を表します。
+
+コルーチンやシグナルを元にこのクラスインスタンスを作成することができ、
+さらにすべての Async は状態と結果という 2 つの変数を持ちます。
+
+<br />
+
+### 状態
+
+シグナルやコルーチンから Async を作成すると、Async は内部で状態を設定します。Pending, Completed, Canceled という 3 種類の状態があります。
+
+```mermaid
+graph LR
+PENDING[<b>Pending</b><br />待機中] --> COMPLETED[<b>Completed</b><br />完了した]
+PENDING --> CANCELED[<b>Canceled</b><br />キャンセルされた]
+```
+
+<br />
+
+#### Pending
+
+シグナルから作成した場合はまだ発火していないことを表し、コルーチンから作成した場合はまだ処理を返していないことを表します。
+
+###### この状態にあるとき:
+
+- `is_pending` プロパティは真を返します。
+
+<br />
+
+#### Completed
+
+一度この状態になると別の状態に遷移することは決してありません。シグナルから作成した場合は発火しそのシグナル引数を状態として保存したことを表し、コルーチンから作成した場合は戻り値を保存したことを表します。結果が準備できているため `wait()` メソッドを通して取得できる状態です。
+
+###### この状態にあるとき:
+
+- `is_completed` プロパティは真を返します。
+- `wait()` メソッドを待機すると保存されている結果を返します。
+
+<br />
+
+#### Canceled
+
+一度この状態になると別の状態に遷移することは決してありません。これは、主に `wait()` メソッドの第 1 引数で指定した `Cancel` により外部からキャンセルされたことを表します。一部の Async はこれ以外の理由でキャンセルされた状態になることがあります。
+
+###### この状態にあるとき:
+
+- `is_canceled` プロパティは真を返します。
+- `wait()` メソッドを待機すると必ず null を返します。
+
+<br />
+
+### 結果
+
+シグナルから作成した場合はそのシグナル引数が、コルーチンから作成した場合は戻り値が結果となります。状態が Completed の場合のみ、結果を `wait()` を待機することによって取得することができます。null も含めて、任意の型を結果とすることができますが、Async インスタンス 1 つ毎に、一度しか設定できません。
+
+<br />
+
+## Async のプロパティ
+
+Async クラスは状態を取得するプロパティを公開します。
+
+<br />
+
+#### `is_pending: bool`
+
+状態が Pending であるとき真を返します。
+
+#### `is_completed: bool`
+
+状態が Completed であるとき真を返します。
+
+#### `is_canceled: bool`
+
+状態が Canceled であるとき真を返します。
+
+<br />
+
+## Async のメソッド
+
+Async クラスは Async を作成するためのいくつかの静的メソッドとインスタンスメソッドを公開します。`wait_*()` というメソッドは待機が必要で、それ以外のメソッドはすべて新たな Async を返します。
+
+<br />
+
+#### `Async.completed(result = null) -> Async` (static)
+
+状態が既に Completed となっている Async を作成します。
+
+<br />
+
+#### `Async.canceled() -> Async` (static)
+
+状態が既に Canceled となっている Async を作成します。
+
+<br />
+
+#### `Async.from(coroutine: Callable) -> Async` (static)
+
+コルーチン (もしくは関数) から Async を作成します。Async インスタンスを返した段階でコルーチンは開始されています。
+
+- `coroutine` は、引数を受け取らないコルーチンもしくは関数である必要があります。
+- 戻り値はそのまま結果となり、何も return しなかった場合 null が設定されます。
+
+<br />
+
+#### `Async.from_callback(coroutine: Callback) -> Async` (static)
+
+コルーチン (もしくは関数) から Async を作成します。Async インスタンスを返した段階でコルーチンは開始されています。
+
+- `coroutine` は、Callable 型の引数を 2 つ受け取ります。
+- 戻り値は評価されず、引数として受け取った Callable を呼び出すことにより設定します:
+
+```GDScript
+var async = Async.from_callback(func(set: Callable, cancel: Callable) -> void:
+    # set を呼び出すと結果が設定されます
+    set.call(1234)
+    # cancel を呼び出すとキャンセルされます
+    cancel.call()
+)
+```
+
+set もしくは cancel は最初の呼び出しのみ有効です。2 回目以降は呼び出しても効果がありません。
+
+<br />
+
+#### `Async.from_signal(signal: Signal, signal_argc := 0) -> Async` (static)
+
+シグナルから Async を作成します。
+
+- `signal_argc` には `signal` シグナル引数の数を指定します。間違えるとシグナルを正しく受け取れません。
+
+<br />
+
+#### `Async.from_signal_name(object: Object, signal_name: StringName, signal_argc := 0) -> Async` (static)
+
+シグナルから Async を作成します。
+
+- `object` が持つ、`signal_name` という名前のシグナル、という形で指定します。
+- `signal_argc` には `signal` シグナル引数の数を指定します。間違えるとシグナルを正しく受け取れません。
+
+<br />
+
+#### `Async.delay(timeout: float) -> Async` (static)
+
+タイムアウトすると完了する Async を作成します。
+
+- `timeout` は秒単位で指定します。
+
+```GDScript
+var async = Async.delay(1.0)
+await async.wait()
+print("1 秒経った")
+```
+
+<br />
+
+#### `Async.delay_msec(timeout: float) -> Async` (static)
+
+タイムアウトすると完了する Async を作成します。
+
+- `timeout` はミリ秒単位で指定します。
+
+<br />
+
+#### `Async.delay_usec(timeout: float) -> Async` (static)
+
+タイムアウトすると完了する Async を作成します。
+
+- `timeout` はマイクロ秒単位で指定します。
+
+<br />
+
+#### `Async.all(drains: Array, cancel: Cancel = null) -> Async` (static)
+
+`drains` で指定したすべての Async (など) の状態が Completed になるまで待機する Async を作成します。
+
+```mermaid
+flowchart LR
+subgraph Drain #1
+VALUE_A(1234)
+end
+subgraph Drain #2
+VALUE_B("'abcd'")
+end
+subgraph Drain #3
+VALUE_C(true)
+end
+VALUE_A --> ACTION(("Async.all()"))
+VALUE_B --> ACTION
+VALUE_C --> ACTION
+subgraph Output
+VALUE_D("[1234, 'abcd', true]")
+end
+ACTION --> Output
+```
+
+- `drains` の成分には Async や値を指定でき、値は状態が Completed である Async として評価されます。
+- `cancel` は `drains` に含まれる Async の `wait()` に渡されます。
+- `drains` のすべての成分の状態が Completed として評価された場合、結果は `drains` の成分をそれぞれを待機し結果を同じ順序で配列に格納したものになります。
+- `drains` の成分の状態が 1 つでも Canceled として評価されると、作成された Async の状態は Canceled となります。
+
+```GDScript
+var async = Async.all([
+    Async.delay(1.0),
+    Async.from(func(): return true),
+    "SUP!",
+])
+print(await async.wait()) # [1.0, true, "SUP!"]
+```
+
+<br />
+
+#### `Async.all_settled(drains: Array, cancel: Cancel = null) -> Async` (static)
+
+`drains` で指定したすべての Async (など) の状態が Completed もしくは Canceled になるまで待機する Async を作成します。
+
+```mermaid
+flowchart LR
+subgraph Drain #1
+VALUE_A(1234)
+end
+subgraph Drain #2
+VALUE_B("'abcd'")
+end
+subgraph Drain #3
+VALUE_C(true)
+end
+VALUE_A --> ACTION(("Async.all_settled()"))
+VALUE_B --> ACTION
+VALUE_C --> ACTION
+subgraph Output
+subgraph Async #1
+VALUE_D(1234)
+end
+subgraph Async #2
+VALUE_E("'abcd'")
+end
+subgraph Async #3
+VALUE_F(true)
+end
+end
+ACTION --> Output
+```
+
+- `drains` の成分には Async や値を指定でき、値は状態が Completed である Async として評価されます。
+- `cancel` は `drains` に含まれる Async の `wait()` に渡されます。
+- `drains` のすべての成分の状態が Completed もしくは Canceled として評価された場合、結果は `drains` の成分をそれぞれを待機しその Async を同じ順序で配列に格納したものになります。
+
+```GDScript
+var async = Async.all_settled([
+    Async.delay(1.0),
+    Async.canceled(),
+    "SUP!",
+])
+print(await async.wait()) # [<Async>(completed), <Async>(canceled), <Async>(completed)]
+```
+
