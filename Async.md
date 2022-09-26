@@ -65,21 +65,76 @@ Async クラスは状態を取得するプロパティを公開します。
 
 #### `is_pending: bool`
 
-状態が Pending であるとき真を返します。
+この Async の状態が Pending であるとき真を返します。
 
 #### `is_completed: bool`
 
-状態が Completed であるとき真を返します。
+この Async の状態が Completed であるとき真を返します。
 
 #### `is_canceled: bool`
 
-状態が Canceled であるとき真を返します。
+この Async の状態が Canceled であるとき真を返します。
 
 <br />
 
 ## Async のメソッド
 
 Async クラスは Async を作成するためのいくつかの静的メソッドとインスタンスメソッドを公開します。`wait_*()` というメソッドは待機が必要で、それ以外のメソッドはすべて新たな Async を返します。
+
+<br />
+
+#### `wait(cancel: Cancel = null) -> Async`
+
+この Async の結果を取得できるまで待機します。状態が既に Completed である場合は、即座に結果を返します。状態が既に Canceled であるか、もしくは待機中に Canceled になったときは null を返します。
+
+- `cancel` には Cancel を指定することができます。この Async の状態が Pending だった場合、Cancel によりキャンセルすることができます。
+- 結果は不変です。一度決まると変化することはありません。
+
+```GDScript
+var async = Async.delay(1.0)
+print(await async.wait()) # 1.0
+```
+
+<br />
+
+#### `then(coroutine: Callable, cancel: Cancel = null) -> Async`
+
+この Async が Completed になった場合、続けて指定したコルーチン (もしくは関数) を呼び出す新たな Async を作成します。
+
+- `coroutine` は、前の結果を第 1 引数として受け取るコルーチンもしくは関数である必要があります。
+- `coroutine` の戻り値はそのまま新たな Async の結果となり、何も return しなかった場合 null が設定されます。
+
+```GDScript
+var async = Async.delay(2.0).then(func(result): return result * 4.0)
+print(await async.wait()) # 8.0
+```
+
+<br />
+
+#### `then_callback(coroutine: Callable, cancel: Cancel = null) -> Async`
+
+この Async が Completed になった場合、続けて指定したコルーチン (もしくは関数) を呼び出す新たな Async を作成します。
+
+- `coroutine` は、前の結果を第 1 引数、Callable 型の第 2, 3 引数を受け取るコルーチンもしくは関数である必要があります。
+- `coroutine` の戻り値は評価されず、引数として受け取った Callable を呼び出すことにより設定します:
+
+```GDScript
+var async = Async.delay(2.0).then_callback(func(result, set: Callable, cancel: Callable) -> void:
+    # set を呼び出すと結果が設定されます
+    set.call(result * 4.0)
+    # cancel を呼び出すとキャンセルされます
+    cancel.call()
+)
+print(await async.wait()) # 8.0
+```
+
+<br />
+
+#### `unwrap(depth := 1, cancel: Cancel = null) -> Async`
+
+この Async の結果が Async である場合、その結果が設定された新たな Async を作成します。
+
+- `depth` は何度アンラップする回数を表し、アンラップできない (Async ではない) 結果となるまで繰り返します。
 
 <br />
 
@@ -100,7 +155,7 @@ Async クラスは Async を作成するためのいくつかの静的メソッ�
 コルーチン (もしくは関数) から Async を作成します。Async インスタンスを返した段階でコルーチンは開始されています。
 
 - `coroutine` は、引数を受け取らないコルーチンもしくは関数である必要があります。
-- 戻り値はそのまま結果となり、何も return しなかった場合 null が設定されます。
+- `coroutine` の戻り値はそのまま結果となり、何も return しなかった場合 null が設定されます。
 
 <br />
 
@@ -109,7 +164,7 @@ Async クラスは Async を作成するためのいくつかの静的メソッ�
 コルーチン (もしくは関数) から Async を作成します。Async インスタンスを返した段階でコルーチンは開始されています。
 
 - `coroutine` は、Callable 型の引数を 2 つ受け取ります。
-- 戻り値は評価されず、引数として受け取った Callable を呼び出すことにより設定します:
+- `coroutine` の戻り値は評価されず、引数として受け取った Callable を呼び出すことにより設定します:
 
 ```GDScript
 var async = Async.from_callback(func(set: Callable, cancel: Callable) -> void:
@@ -146,6 +201,7 @@ set もしくは cancel は最初の呼び出しのみ有効です。2 回目以
 タイムアウトすると完了する Async を作成します。
 
 - `timeout` は秒単位で指定します。
+- `timeout` が結果となります。
 
 ```GDScript
 var async = Async.delay(1.0)
@@ -160,6 +216,7 @@ print("1 秒経った")
 タイムアウトすると完了する Async を作成します。
 
 - `timeout` はミリ秒単位で指定します。
+- `timeout` を秒単位にしたものが結果となります。
 
 <br />
 
@@ -168,6 +225,7 @@ print("1 秒経った")
 タイムアウトすると完了する Async を作成します。
 
 - `timeout` はマイクロ秒単位で指定します。
+- `timeout` を秒単位にしたものが結果となります。
 
 <br />
 
