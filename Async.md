@@ -83,19 +83,19 @@ Async クラスは Async を作成するためのいくつかの静的メソッ�
 
 <br />
 
-#### `Async.completed(result = null) -> Async` (static)
+#### `completed(result = null) -> Async` (static)
 
 状態が既に Completed となっている Async を作成します。
 
 <br />
 
-#### `Async.canceled() -> Async` (static)
+#### `canceled() -> Async` (static)
 
 状態が既に Canceled となっている Async を作成します。
 
 <br />
 
-#### `Async.from(coroutine: Callable) -> Async` (static)
+#### `from(coroutine: Callable) -> Async` (static)
 
 コルーチン (もしくは関数) から Async を作成します。Async インスタンスを返した段階でコルーチンは開始されています。
 
@@ -104,7 +104,7 @@ Async クラスは Async を作成するためのいくつかの静的メソッ�
 
 <br />
 
-#### `Async.from_callback(coroutine: Callback) -> Async` (static)
+#### `from_callback(coroutine: Callback) -> Async` (static)
 
 コルーチン (もしくは関数) から Async を作成します。Async インスタンスを返した段階でコルーチンは開始されています。
 
@@ -124,7 +124,7 @@ set もしくは cancel は最初の呼び出しのみ有効です。2 回目以
 
 <br />
 
-#### `Async.from_signal(signal: Signal, signal_argc := 0) -> Async` (static)
+#### `from_signal(signal: Signal, signal_argc := 0) -> Async` (static)
 
 シグナルから Async を作成します。
 
@@ -132,7 +132,7 @@ set もしくは cancel は最初の呼び出しのみ有効です。2 回目以
 
 <br />
 
-#### `Async.from_signal_name(object: Object, signal_name: StringName, signal_argc := 0) -> Async` (static)
+#### `from_signal_name(object: Object, signal_name: StringName, signal_argc := 0) -> Async` (static)
 
 シグナルから Async を作成します。
 
@@ -141,7 +141,7 @@ set もしくは cancel は最初の呼び出しのみ有効です。2 回目以
 
 <br />
 
-#### `Async.delay(timeout: float) -> Async` (static)
+#### `delay(timeout: float) -> Async` (static)
 
 タイムアウトすると完了する Async を作成します。
 
@@ -155,7 +155,7 @@ print("1 秒経った")
 
 <br />
 
-#### `Async.delay_msec(timeout: float) -> Async` (static)
+#### `delay_msec(timeout: float) -> Async` (static)
 
 タイムアウトすると完了する Async を作成します。
 
@@ -163,7 +163,7 @@ print("1 秒経った")
 
 <br />
 
-#### `Async.delay_usec(timeout: float) -> Async` (static)
+#### `delay_usec(timeout: float) -> Async` (static)
 
 タイムアウトすると完了する Async を作成します。
 
@@ -171,7 +171,7 @@ print("1 秒経った")
 
 <br />
 
-#### `Async.all(drains: Array, cancel: Cancel = null) -> Async` (static)
+#### `all(drains: Array, cancel: Cancel = null) -> Async` (static)
 
 `drains` で指定したすべての Async (など) の状態が Completed になるまで待機する Async を作成します。
 
@@ -211,7 +211,7 @@ print(await async.wait()) # [1.0, true, "SUP!"]
 
 <br />
 
-#### `Async.all_settled(drains: Array, cancel: Cancel = null) -> Async` (static)
+#### `all_settled(drains: Array, cancel: Cancel = null) -> Async` (static)
 
 `drains` で指定したすべての Async (など) の状態が Completed もしくは Canceled になるまで待機する Async を作成します。
 
@@ -255,4 +255,76 @@ var async = Async.all_settled([
 ])
 print(await async.wait()) # [<Async>(completed), <Async>(canceled), <Async>(completed)]
 ```
+
+<br />
+
+#### `any(drains: Array, cancel: Cancel = null) -> Async` (static)
+
+`drains` で指定したどれか 1 つの Async (など) の状態が Completed になるまで待機する Async を作成します。
+
+```mermaid
+flowchart LR
+
+subgraph Drain #1
+VALUE_A(1234)
+end
+subgraph Drain #2
+VALUE_B("'abcd'")
+end
+subgraph Drain #3
+VALUE_C(true)
+end
+
+VALUE_A --> ACTION(("Async.any()"))
+VALUE_B --> ACTION
+VALUE_C --> ACTION
+
+subgraph Output
+VALUE_D(1234)
+end
+
+ACTION --> Output
+```
+
+- `drains` の成分には Async や値を指定でき、値は状態が Completed である Async として評価されます。
+- `cancel` は `drains` に含まれる Async の `wait()` に渡されます。
+- `drains` のどれか 1 つの成分の状態が Completed として評価された場合、結果はその成分を待機した結果になります。
+- `drains` が空かもしくはすべての成分の状態が Canceled として評価されると、作成された Async の状態は Canceled となります。
+
+<br />
+
+#### `race(drains: Array, cancel: Cancel = null) -> Async` (static)
+
+`drains` で指定したどれか 1 つの Async (など) の状態が Completed もしくは Canceled になるまで待機する Async を作成します。
+
+```mermaid
+flowchart LR
+
+subgraph Drain #1
+VALUE_A(1234)
+end
+subgraph Drain #2
+VALUE_B("'abcd'")
+end
+subgraph Drain #3
+VALUE_C(true)
+end
+
+VALUE_A --> ACTION(("Async.race()"))
+VALUE_B --> ACTION
+VALUE_C --> ACTION
+
+subgraph Output
+subgraph Source
+VALUE_D(1234)
+end
+end
+
+ACTION --> Output
+```
+
+- `drains` の成分には Async や値を指定でき、値は状態が Completed である Async として評価されます。
+- `cancel` は `drains` に含まれる Async の `wait()` に渡されます。
+- `drains` のどれか 1 つの成分の状態が Completed もしくは Canceled として評価された場合、結果はその Async になります。
+- `drains` が空だと assert に弾かれます。
 
