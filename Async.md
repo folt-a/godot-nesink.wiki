@@ -91,8 +91,10 @@ Async クラスは Async を作成するためのいくつかの静的メソッ�
 flowchart LR
 subgraph Async
 VALUE_A(1234)
+ACTION(("wait()"))
 end
-VALUE_A --> VALUE_B(1234)
+VALUE_A --> ACTION
+ACTION --> VALUE_B(1234)
 ```
 
 - `cancel` には Cancel を指定することができます。この Async の状態が Pending だった場合、Cancel によりキャンセルすることができます。
@@ -113,12 +115,12 @@ print(await async.wait()) # 1.0
 flowchart LR
 subgraph Async
 VALUE_A(1234)
-end
 COROUTINE(("then()"))
+end
 subgraph New
 VALUE_B("'abcd'")
 end
-Async --> COROUTINE
+VALUE_A --> COROUTINE
 COROUTINE --> New
 ```
 
@@ -161,13 +163,13 @@ subgraph Async
 subgraph Result
 VALUE_A(1234)
 end
+ACTION(("unwrap()"))
 end
-COROUTINE(("unwrap()"))
 subgraph New
 VALUE_B(1234)
 end
-Async --> COROUTINE
-COROUTINE --> New
+Result --> ACTION
+ACTION --> New
 ```
 
 - `depth` はアンラップする回数を表し、アンラップできない (Async ではない) 結果となるまで繰り返します。
