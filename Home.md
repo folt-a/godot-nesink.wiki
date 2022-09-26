@@ -20,7 +20,7 @@
 ### 変更箇所
 
 * Task を [Async](https://github.com/ydipeepo/godot-nesink/wiki/Async) に変更
-* TaskUnit を Async に変更
+* TaskUnit を [Async](https://github.com/ydipeepo/godot-nesink/wiki/Async) に変更
 * Task.when_all() を [Async.all()](https://github.com/ydipeepo/godot-nesink/wiki/Async#alldrains-array-cancel-cancel--null---async-static) に変更
 * Task.when_any() を [Async.any()](https://github.com/ydipeepo/godot-nesink/wiki/Async#anydrains-array-cancel-cancel--null---async-static) に変更
 
