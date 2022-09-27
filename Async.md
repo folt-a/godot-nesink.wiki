@@ -330,8 +330,10 @@ SIGNAL_A["'signal_name'"]
 subgraph Async
 VALUE_B(1234)
 end
-OBJECT_A --> ACTION
-SIGNAL_A --> ACTION
+SIGNAL[[Signal]]
+OBJECT_A --> SIGNAL
+SIGNAL_A --> SIGNAL
+SIGNAL --> ACTION
 ACTION --> Async
 ```
 
