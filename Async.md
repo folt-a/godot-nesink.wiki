@@ -15,7 +15,7 @@ Userland->>Nesinkrona: Async にラップされた非同期的な処理の結果
 Nesinkrona-->>Userland: Async にラップされた非同期的な処理の結果を返す
 ```
 
-Nesinkrona では、Nesinkrona (Async) 側に委譲されたシグナルやコルーチンは Userland から await されるまで Userland の処理をブロックしない設計になっています。
+Nesinkrona では、Nesinkrona (Async) 側に委譲されたシグナルやコルーチンは Userland から待機されるまで Userland の処理をブロックしない設計になっています。
 
 <br />
 
@@ -473,3 +473,82 @@ ACTION --> Output
 - `cancel` は `drains` に含まれる Async の `wait()` に渡されます。
 - `drains` のどれか 1 つの成分の状態が Completed もしくは Canceled として評価された場合、結果はその Async になります。
 - `drains` が空だと assert に弾かれます。
+
+<br />
+
+### `wait_delay(timeout: float, cancel: Cancel = null) -> Variant` (static)
+
+タイムアウトするまで待機します。以下と同じです:
+
+```GDScript
+func Async_wait_delay(timeout: float, cancel: Cancel = null):
+    return await Async.delay(timeout).wait(cancel)
+```
+
+<br />
+
+### `wait_delay_msec(timeout: float, cancel: Cancel) -> Variant` (static)
+
+タイムアウトするまで待機します。以下と同じです:
+
+```GDScript
+func Async_wait_delay_msec(timeout: float, cancel: Cancel = null):
+    return await Async.delay_msec(timeout).wait(cancel)
+```
+
+<br />
+
+### `wait_delay_usec(timeout: float, cancel: Cancel = null) -> Variant` (static)
+
+タイムアウトするまで待機します。以下と同じです:
+
+```GDScript
+func Async_wait_delay_usec(timeout: float, cancel: Cancel = null):
+    return await Async.delay_usec(timeout).wait(cancel)
+```
+
+<br />
+
+### `wait_all(drains: Array, cancel: Cancel = null) -> Variant` (static)
+
+`drains` で指定したすべての Async (など) の状態が Completed になるまで待機します。以下と同じです:
+
+```GDScript
+func Async_wait_all(drains: Array, cancel: Cancel = null):
+    return await Async.wait_all(drains, cancel).wait(cancel)
+```
+
+<br />
+
+### `wait_all_settled(drains: Array, cancel: Cancel = null) -> Variant` (static)
+
+`drains` で指定したすべての Async (など) の状態が Completed もしくは Canceled になるまで待機します。以下と同じです:
+
+```GDScript
+func Async_wait_all_settled(drains: Array, cancel: Cancel = null):
+    return await Async.wait_all_settled(drains, cancel).wait(cancel)
+```
+
+<br />
+
+### `wait_any(drains: Array, cancel: Cancel = null) -> Variant` (static)
+
+`drains` で指定したどれか 1 つの Async (など) の状態が Completed になるまで待機します。以下と同じです:
+
+```GDScript
+func Async_wait_any(drains: Array, cancel: Cancel = null):
+    return await Async.wait_any(drains, cancel).wait(cancel)
+```
+
+<br />
+
+### `wait_race(drains: Array, cancel: Cancel = null) -> Variant` (static)
+
+`drains` で指定したどれか 1 つの Async (など) の状態が Completed もしくは Canceled になるまで待機します。以下と同じです:
+
+```GDScript
+func Async_wait_race(drains: Array, cancel: Cancel = null)
+    return await Async.wait_race(drains, cancel).wait(cancel)
+```
+
+<br />
