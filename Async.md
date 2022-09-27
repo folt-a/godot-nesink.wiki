@@ -242,6 +242,19 @@ ACTION --> New
 
 コルーチン (もしくは関数) から Async を作成します。Async インスタンスを返した段階でコルーチンは開始されています。
 
+```mermaid
+flowchart LR
+ACTION(("Async.from()"))
+CORO_A[["coroutine"]]
+subgraph Async
+VALUE_B(1234)
+end
+CORO_A --> ACTION
+ACTION --> Async
+```
+
+
+
 - `coroutine` は、引数を受け取らないコルーチンもしくは関数である必要があります。
 - `coroutine` の戻り値はそのまま結果となり、何も return しなかった場合 null が設定されます。
 
@@ -250,6 +263,23 @@ ACTION --> New
 ### `from_callback(coroutine: Callback) -> Async` (static)
 
 コルーチン (もしくは関数) から Async を作成します。Async インスタンスを返した段階でコルーチンは開始されています。
+
+```mermaid
+flowchart LR
+ACTION(("Async.from_callback()"))
+subgraph Coroutine
+direction TB
+CORO_A[[coroutine]] --> ARG_A(set_result)
+CORO_A --> ARG_B(cancel)
+end
+subgraph Async
+VALUE_B(1234)
+end
+CORO_A --> ACTION
+ACTION --> Async
+```
+
+
 
 - `coroutine` は、Callable 型の引数を 2 つ受け取ります。
 - `coroutine` の戻り値は評価されず、引数として受け取った Callable を呼び出すことにより設定します:
@@ -271,6 +301,19 @@ set もしくは cancel は最初の呼び出しのみ有効です。2 回目以
 
 シグナルから Async を作成します。
 
+```mermaid
+flowchart LR
+ACTION(("Async.from_signal()"))
+SIGNAL_A[[Signal]]
+subgraph Async
+VALUE_B(1234)
+end
+SIGNAL_A --> ACTION
+ACTION --> Async
+```
+
+
+
 - `signal_argc` には `signal` シグナル引数の数を指定します。間違えるとシグナルを正しく受け取れません。
 
 <br />
@@ -278,6 +321,21 @@ set もしくは cancel は最初の呼び出しのみ有効です。2 回目以
 ### `from_signal_name(object: Object, signal_name: StringName, signal_argc := 0) -> Async` (static)
 
 シグナルから Async を作成します。
+
+```mermaid
+flowchart LR
+ACTION(("Async.from_signal_name()"))
+OBJECT_A["object"]
+SIGNAL_A["'signal_name'"]
+subgraph Async
+VALUE_B(1234)
+end
+OBJECT_A --> ACTION
+SIGNAL_A --> ACTION
+ACTION --> Async
+```
+
+
 
 - `object` が持つ、`signal_name` という名前のシグナル、という形で指定します。
 - `signal_argc` には `signal` シグナル引数の数を指定します。間違えるとシグナルを正しく受け取れません。
