@@ -294,7 +294,7 @@ var async = Async.from_callback(func(set_result: Callable, cancel: Callable) -> 
 )
 ```
 
-set もしくは cancel は最初の呼び出しのみ有効です。2 回目以降は呼び出しても効果がありません。
+set_result もしくは cancel は最初の呼び出しのみ有効です。2 回目以降は呼び出しても効果がありません。
 
 <br />
 
