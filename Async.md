@@ -1,9 +1,54 @@
-将来 1 つの結果が決まる非同期的な処理の結果とその状態を表します。
+将来決まる 1 つの結果とその状態を表します。
+
+```mermaid
+sequenceDiagram
+participant Userland
+participant Nesinkrona
+
+Userland->>Nesinkrona: Async を作成 (非同期的な処理を Async に変換)
+Nesinkrona->>Userland: Async を返す
+loop
+Nesinkrona->>Nesinkrona: 非同期的な処理の完了を待つ
+end
+Note right of Nesinkrona: 非同期的な処理は Nesinkrona 側でスケジュールされ、その結果が決まるまでの責任を Nesinkrona が持ちます。<br />Userland から非同期的な処理を Nesinkrona へ委譲すると即座に Async という制御インターフェイスを返し、<br />Userland はこのインターフェイスを通じ任意のタイミングで結果を待機することができるようになります。
+Userland->>Nesinkrona: Async にラップされた非同期的な処理の結果を取得
+Nesinkrona-->>Userland: Async にラップされた非同期的な処理の結果を返す
+```
+
+Nesinkrona では、Nesinkrona (Async) 側に委譲されたシグナルやコルーチンは Userland から await されるまで Userland の処理をブロックしない設計になっています。
 
 <br />
 
-コルーチンやシグナルを元にこのクラスインスタンスを作成することができ、
-さらにすべての Async は状態と結果という 2 つの変数を持ちます。
+```GDScript
+var result = await _coro()
+```
+
+このような await によるシグナルやコルーチンの待機を、
+
+```GDScript
+var async = Async.from(_coro)
+```
+
+その開始 (Async 作成) と
+
+```GDScript
+var result = await async.wait()
+```
+
+完了の待機 (async.wait() 呼び出し) へ分離することにより任意のタイミングで await できるようにします。
+
+<br />
+
+よってこのクラスは現状の await に関するいくつかの問題を解決します:
+
+* await なしでコルーチンを呼び出したとき (コールバックやシグナルを通さないと) 結果を得ることができない。
+* コルーチンを await している間 (await なしのコルーチンを開始しないと) ほかの処理を行うことができない。
+* シグナルを await している間 (await なしのコルーチンを開始しないと) ほかの処理を行うことができない。
+
+さらに Async を await を書かずに効率よく合流/継続させることができます。これは以下の結果をもたらします:
+
+* コールバックや合流条件を制御するコードが無く/少なくなるためコードの見通しがよくなる。
+* await する箇所が減るため同時実行性を保ちやすくなる。
 
 <br />
 
@@ -428,4 +473,3 @@ ACTION --> Output
 - `cancel` は `drains` に含まれる Async の `wait()` に渡されます。
 - `drains` のどれか 1 つの成分の状態が Completed もしくは Canceled として評価された場合、結果はその Async になります。
 - `drains` が空だと assert に弾かれます。
-
