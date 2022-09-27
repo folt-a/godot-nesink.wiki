@@ -173,7 +173,8 @@ end
 
 COROUTINE_A[[coroutine]]
 COROUTINE_A-->COROUTINE
-
+VALUE_A -.->COROUTINE_A
+COROUTINE_A-.->VALUE_B
 VALUE_A --> COROUTINE
 COROUTINE --> New
 ```
@@ -254,6 +255,7 @@ subgraph Async
 VALUE_B(1234)
 end
 CORO_A --> ACTION
+CORO_A -.-> VALUE_B
 ACTION --> Async
 ```
 
