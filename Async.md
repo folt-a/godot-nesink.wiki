@@ -269,12 +269,13 @@ flowchart LR
 ACTION(("Async.from_callback()"))
 subgraph Coroutine
 direction TB
-CORO_A[[coroutine]] --> ARG_A(set_result)
-CORO_A --> ARG_B(cancel)
+CORO_A[[coroutine]] -.-> ARG_A(set_result)
+CORO_A -.-> ARG_B(cancel)
 end
 subgraph Async
 VALUE_B(1234)
 end
+ARG_A -.-> VALUE_B
 CORO_A --> ACTION
 ACTION --> Async
 ```
