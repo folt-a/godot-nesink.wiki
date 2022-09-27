@@ -286,9 +286,9 @@ ACTION --> Async
 - `coroutine` の戻り値は評価されず、引数として受け取った Callable を呼び出すことにより設定します:
 
 ```GDScript
-var async = Async.from_callback(func(set: Callable, cancel: Callable) -> void:
-    # set を呼び出すと結果が設定されます
-    set.call(1234)
+var async = Async.from_callback(func(set_result: Callable, cancel: Callable) -> void:
+    # set_result を呼び出すと結果が設定されます
+    set_result.call(1234)
     # cancel を呼び出すとキャンセルされます
     cancel.call()
 )
