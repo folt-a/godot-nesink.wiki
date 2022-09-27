@@ -8,11 +8,11 @@ participant Nesinkrona
 Userland->>Nesinkrona: Async を作成 (非同期的な処理を Async に変換)
 Nesinkrona->>Userland: Async を返す
 loop
-Nesinkrona->>Nesinkrona: 非同期的な処理の完了を待つ
+Nesinkrona->>Nesinkrona: await する
 end
 Note right of Nesinkrona: 非同期的な処理は Nesinkrona 側でスケジュールされ、その結果が決まるまでの責任を Nesinkrona が持ちます。<br />Userland から非同期的な処理を Nesinkrona へ委譲すると即座に Async という制御インターフェイスを返し、<br />Userland はこのインターフェイスを通じ任意のタイミングで結果を待機することができるようになります。
-Userland->>Nesinkrona: Async にラップされた非同期的な処理の結果を取得
-Nesinkrona-->>Userland: Async にラップされた非同期的な処理の結果を返す
+Userland->>Nesinkrona: Async を await する
+Nesinkrona-->>Userland: Async を await する
 ```
 
 Nesinkrona では、Nesinkrona (Async) 側に委譲されたシグナルやコルーチンは Userland から待機されるまで Userland の処理をブロックしない設計になっています。
