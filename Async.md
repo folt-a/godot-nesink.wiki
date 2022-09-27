@@ -23,19 +23,19 @@ Nesinkrona では、Nesinkrona (Async) 側に委譲されたシグナルやコ�
 var result = await _coro()
 ```
 
-このような await によるシグナルやコルーチンの待機を、
+このような await によるシグナルやコルーチンの待機を、その開始 (Async 作成) と:
 
 ```GDScript
 var async = Async.from(_coro)
 ```
 
-その開始 (Async 作成) と
+完了の待機 (async.wait() 呼び出し):
 
 ```GDScript
 var result = await async.wait()
 ```
 
-完了の待機 (async.wait() 呼び出し) へ分離することにより任意のタイミングで await できるようにします。
+へと分離することにより任意のタイミングで await できるようにします。
 
 <br />
 
