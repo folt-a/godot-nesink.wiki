@@ -170,6 +170,10 @@ end
 subgraph New
 VALUE_B("'abcd'")
 end
+
+COROUTINE_A[[coroutine]]
+COROUTINE_A-->COROUTINE
+
 VALUE_A --> COROUTINE
 COROUTINE --> New
 ```
@@ -307,9 +311,10 @@ flowchart LR
 ACTION(("Async.from_signal()"))
 SIGNAL_A[[Signal]]
 subgraph Async
-VALUE_B(1234)
+VALUE_B("[1234]")
 end
 SIGNAL_A --> ACTION
+SIGNAL_A -.-> VALUE_B
 ACTION --> Async
 ```
 
@@ -329,11 +334,12 @@ ACTION(("Async.from_signal_name()"))
 OBJECT_A["object"]
 SIGNAL_A["'signal_name'"]
 subgraph Async
-VALUE_B(1234)
+VALUE_B("[1234]")
 end
 SIGNAL[[Signal]]
 OBJECT_A --> SIGNAL
 SIGNAL_A --> SIGNAL
+SIGNAL -.-> VALUE_B
 SIGNAL --> ACTION
 ACTION --> Async
 ```
