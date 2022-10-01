@@ -12,7 +12,7 @@ Nesinkrona->>Nesinkrona: await する
 end
 Note right of Nesinkrona: 非同期的な処理は Nesinkrona 側でスケジュールされ、その結果が決まるまでの責任を Nesinkrona が持ちます。<br />Userland から非同期的な処理を Nesinkrona へ委譲すると即座に Async という制御インターフェイスを返し、<br />Userland はこのインターフェイスを通じ任意のタイミングで結果を待機することができるようになります。
 Userland->>Nesinkrona: Async を await する
-Nesinkrona-->>Userland: Async を await する
+Nesinkrona-->>Userland: 結果を返す
 ```
 
 Nesinkrona では、Nesinkrona (Async) 側に委譲されたシグナルやコルーチンは Userland から待機されるまで Userland の処理をブロックしない設計になっています。
