@@ -4,12 +4,12 @@
 
 - [<b>Async</b>](https://github.com/ydipeepo/godot-nesink/wiki/Async)<br />
   非同期的な処理を抽象化するクラス。await を使いやすくする、このアドオンの中心となるクラスです。
-- <b>AsyncIterator</b><br /> (実験的なやつ)
-  複数の途中結果を生成可能な Async。
-- <b>AsyncGenerator</b><br /> (実験的なやつ)
-  複数の制御可能な途中結果を生成可能な Async。
 - <b>Cancel</b><br />
   Async に中止を指示するためのクラス。
+- <strike><b>AsyncIterator</b></strike><br />
+  <strike>複数の途中結果を生成可能な Async。</strike> 1.0.2 で削除
+- <strike><b>AsyncGenerator</b></strike><br />
+  <strike>複数の制御可能な途中結果を生成可能な Async。</strike> 1.0.2 で削除
 
 その他の Nesinkrona で始まるクラスはアドオン外から使用することの無い、内部実装です。
 
@@ -48,10 +48,8 @@
 * キャンセルのタイミングを ?sync.*_callback() メソッドを除き async.wait() に集約した
 * ネストされた Async をアンラップするメソッドを追加
   * async.unwrap()
-* AsyncIterator を追加
-  * yield & GDScriptFunctionState.resume() でやっていたイテレータ的なものを Async で再現したもの
-* AsyncGenerator を追加
-  * AsyncIterator を双方向にしたもので、生成側からコルーチンへも値を渡せる
+* <strike>AsyncIterator を追加</strike>
+* <strike>AsyncGenerator を追加</strike>
 
 <br />
 
