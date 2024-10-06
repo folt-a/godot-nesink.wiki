@@ -2,7 +2,7 @@
 
 このアドオンは以下の 4 つのクラスを公開します。
 
-- [<b>Async</b>](https://github.com/ydipeepo/godot-nesink/wiki/Async)<br />
+- [<b>Async</b>](https://github.com/folt-a/godot-nesink/wiki/Async)<br />
   非同期的な処理を抽象化するクラス。await を使いやすくする、このアドオンの中心となるクラスです。
 - <b>Cancel</b><br />
   Async に中止を指示するためのクラス。
