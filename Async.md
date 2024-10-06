@@ -586,7 +586,7 @@ func Async_wait_delay_usec(timeout: float, cancel: Cancel = null):
 
 ```GDScript
 func Async_wait_all(drains: Array, cancel: Cancel = null):
-    return await Async.wait_all(drains, cancel).wait(cancel)
+    return await Async.wait_all(drains, cancel)
 ```
 
 <br />
@@ -597,7 +597,7 @@ func Async_wait_all(drains: Array, cancel: Cancel = null):
 
 ```GDScript
 func Async_wait_all_settled(drains: Array, cancel: Cancel = null):
-    return await Async.wait_all_settled(drains, cancel).wait(cancel)
+    return await Async.wait_all_settled(drains, cancel)
 ```
 
 <br />
@@ -608,7 +608,7 @@ func Async_wait_all_settled(drains: Array, cancel: Cancel = null):
 
 ```GDScript
 func Async_wait_any(drains: Array, cancel: Cancel = null):
-    return await Async.wait_any(drains, cancel).wait(cancel)
+    return await Async.wait_any(drains, cancel)
 ```
 
 <br />
@@ -619,7 +619,7 @@ func Async_wait_any(drains: Array, cancel: Cancel = null):
 
 ```GDScript
 func Async_wait_race(drains: Array, cancel: Cancel = null)
-    return await Async.wait_race(drains, cancel).wait(cancel)
+    return await Async.wait_race(drains, cancel)
 ```
 
 <br />
